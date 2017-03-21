@@ -20,7 +20,7 @@ Writing and Reading from Cache Provider, Deleting old data from Cache Provider, 
 ### 5.	Deployment Patterns of Caching Servers
 When Load balancing and high availability came into the deployment environment, new difficulties of using the cached data on one server from the other server is came to the scene, and here Redis Server used to support multiple server Caching and Single Server Caching.
 
-## Start from `IQueryConstraints<T>`
+* ## Start from `IQueryConstraints<T>`
 Main enhancements to support caching came into `IQueryConstraints<T>` interface to support the Generational Caching approach, which used to cache `IQueryResult<out T>` from `IGenericQueryRepository`; the following are newly added members:
 
 `/// <summary>`    
@@ -39,10 +39,10 @@ Just use one version of `WithCache()` method to force `IGenericQueryRepository` 
 
 You do not have to worry about when the Cached data will be invalid, because any call to methods of `IGenericRepository` will create new generation of caching for that Business Entity and hence all old data will be ignored and the Queries will be executed against the Database again then cached in the new generation.
 
-## Passing by `GenericRepository`
+* ## Passing by `GenericRepository`
 New modifications are made to `GenericRepository` class to support generation creating whenever any (`Create`, `Update`, or `Delete`) method called that force old cached data to be abandon.
 
-## Then `GenericWriteThroughCacheRepository`
+* ## Then `GenericWriteThroughCacheRepository`
 This new custom implementation of `IGenericRepository` written especially to cache the Created, Updated, or even Deleted Business Entity, after `GenericRepository` creates new generation.
 
 In this case, no need to retrieve the currently created business entity from the database as long as it has just been created, because this implementation will cache it directly in `ICacheProvider` after write it to database.
