@@ -46,3 +46,59 @@ New modifications are made to `GenericRepository` class to support generation cr
 This new custom implementation of `IGenericRepository` written especially to cache the Created, Updated, or even Deleted Business Entity, after `GenericRepository` creates new generation.
 
 In this case, no need to retrieve the currently created business entity from the database as long as it has just been created, because this implementation will cache it directly in `ICacheProvider` after write it to database.
+
+## Cache Providers
+Following is the `ICacheProvider `interface which has 3 different implementations that support almost all caching topologies
+
+`/// <summary>`    
+`/// Represent main functionality of any Caching Provider.`    
+`/// </summary>`    
+`public interface ICachingProvider : IDisposable`    
+`{`    
+    `/// <summary>`    
+    `/// Set specified value in cache.`    
+    `/// </summary>`    
+    `/// <typeparam name="T">Type of value that will be cached.</typeparam>`    
+    `/// <param name="key">key of cached item.</param>`    
+    `/// <param name="value">value that will be cached.</param>`    
+    `/// <param name="priority">the proiorty of cached value.</param>`    
+    `/// <param name="timeoutInSeconds">life length of cache item, null if it is forever.</param>`    
+    `void Set<T>(string key, T value, CacheItemPriority priority = CacheItemPriority.Default, int? timeoutInSeconds = null);`    
+
+    `/// <summary>`    
+    `/// Remove specific cache item.`    
+    `/// </summary>`    
+    `/// <param name="key">key of cache item that will be removed.</param>`    
+    `void Clear(string key);`    
+
+    `/// <summary>`    
+    `/// Determmines if specific key already cached or not.`    
+    `/// </summary>`    
+    `/// <param name="key">key of cached item.</param>`    
+    `/// <returns>True, if item already cached. False otherwise.</returns>`    
+    `bool Exists(string key);`    
+
+    `/// <summary>`    
+    `/// Trying to get cached item from cache.`    
+    `/// </summary>`    
+    `/// <typeparam name="T">Type of item to get.</typeparam>`    
+    `/// <param name="key">key of cached item.</param>`    
+    `/// <param name="value">the value if it is already cached. Default value if it is not cached.</param>`    
+    `/// <returns>True, if item exist in cache. False otherwise.</returns>`    
+    `bool TryGet<T>(string key, out T value);`    
+
+    `int Increment(string key, int defaultValue, int incrementValue, CacheItemPriority priority = CacheItemPriority.Default);`    
+
+`}`    
+
+### ICachingProvider implementations came as the following
+#### 1.	NoCacheProvider
+Which used in Debug mode, to not cache any result data came from any repository
+
+#### 2.	CacheProvider.InMemory
+This provider is suitable when Business Logic Layer deployed on one server and no load balancing is implemented in that topology, because this provider is depending on runtime caching on the same server’s memory.
+
+#### 3.	CacheProvider.Redis
+This provider benefits from the Redis NoSql, key-value pair database that is the most important caching server in the market, this is used to support caching in 3 tire topology when load balancing and high availability is must.
+
+
