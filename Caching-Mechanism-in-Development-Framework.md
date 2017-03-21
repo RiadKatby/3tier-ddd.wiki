@@ -63,7 +63,7 @@ Following is the `ICacheProvider `interface which has 3 different implementation
     `/// <param name="value">value that will be cached.</param>`    
     `/// <param name="priority">the proiorty of cached value.</param>`    
     `/// <param name="timeoutInSeconds">life length of cache item, null if it is forever.</param>`    
-    `void Set<T>(string key, T value, CacheItemPriority priority = CacheItemPriority.Default, int? timeoutInSeconds = null);`    
+    `void Set<T>(string key, T value, CacheItemPriority priority = CacheItemPriority.Default, int? timeoutInSeconds = null);`
 
     `/// <summary>`    
     `/// Remove specific cache item.`    
@@ -88,7 +88,6 @@ Following is the `ICacheProvider `interface which has 3 different implementation
     `bool TryGet<T>(string key, out T value);`    
 
     `int Increment(string key, int defaultValue, int incrementValue, CacheItemPriority priority = CacheItemPriority.Default);`    
-
 `}`    
 
 ### ICachingProvider implementations came as the following
