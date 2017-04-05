@@ -48,3 +48,6 @@ Must be caught on the level of Action Method in Controller. Because very clear m
 
 #### v. EntityNotFoundException
 Is used to drive the execution path without fear of object reference not set to an instance of an object exception, because these types of exception must be caught in a central place and redirect the application to unified page and return 404 error code to browser to facilitate the firewall work to prevent these types of calling in future, logging these exception is very important in operation while you are in production environment. 
+
+#### vi. RepositoryException
+This exception must be handled in central place logged verbosely and redirect the application to unified page with 500-error code returned to browser. Because this type of exception will not be thrown if there is no something disaster happened inside the application (Database Down, Credential to Web Service or Database is not correct, could not write to file etc.)
