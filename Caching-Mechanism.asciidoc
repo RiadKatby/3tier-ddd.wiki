@@ -1,4 +1,4 @@
-# Caching Mechanism in Development Framework
+# Caching Mechanism
 
 Caching is very important crosscutting requirement in any business application, however within enterprise applications that our Development Framework is built to serve the importance of caching is increased considerably.
 
@@ -22,19 +22,19 @@ When Load balancing and high availability came into the deployment environment, 
 
 * ## Start from `IQueryConstraints<T>`
 Main enhancements to support caching came into `IQueryConstraints<T>` interface to support the Generational Caching approach, which used to cache `IQueryResult<out T>` from `IGenericQueryRepository`; the following are newly added members:
+----
+/// <summary>
+/// Force the result of this <see cref="IQueryConstraints{T}"/> to be cached.
+/// </summary>
+IQueryConstraints<T> WithCache();
 
-`/// <summary>`    
-`/// Force the result of this <see cref="IQueryConstraints{T}"/> to be cached.`    
-`/// </summary>`    
-`IQueryConstraints<T> WithCache();`
-
-`/// <summary>`    
-`/// Force the result of this <see cref="IQueryConstraints{T}"/> to be cached.`    
-`/// </summary>`    
-`/// <param name="priority">the priority of cached value.</param>`    
-`/// <param name="timeoutInSeconds">life length of cache item, null if it is forever.</param>`    
-`IQueryConstraints<T> WithCache(CacheItemPriority priority, int? timeoutInSeconds);`    
-
+/// <summary>
+/// Force the result of this <see cref="IQueryConstraints{T}"/> to be cached.
+/// </summary>
+/// <param name="priority">the priority of cached value.</param>
+/// <param name="timeoutInSeconds">life length of cache item, null if it is forever.</param>
+IQueryConstraints<T> WithCache(CacheItemPriority priority, int? timeoutInSeconds);
+----
 Just use one version of `WithCache()` method to force `IGenericQueryRepository` to cache the result and to not execute the query against the database in further calls.
 
 You do not have to worry about when the Cached data will be invalid, because any call to methods of `IGenericRepository` will create new generation of caching for that Business Entity and hence all old data will be ignored and the Queries will be executed against the Database again then cached in the new generation.
@@ -49,47 +49,47 @@ In this case, no need to retrieve the currently created business entity from the
 
 ## Cache Providers
 Following is the `ICacheProvider `interface which has 3 different implementations that support almost all caching topologies
+----
+/// <summary>
+/// Represent main functionality of any Caching Provider.
+/// </summary>
+public interface ICachingProvider : IDisposable
+{
+    /// <summary>
+    /// Set specified value in cache.
+    /// </summary>
+    /// <typeparam name="T">Type of value that will be cached.</typeparam>
+    /// <param name="key">key of cached item.</param>
+    /// <param name="value">value that will be cached.</param>
+    /// <param name="priority">the proiorty of cached value.</param>
+    /// <param name="timeoutInSeconds">life length of cache item, null if it is forever.</param>
+    void Set<T>(string key, T value, CacheItemPriority priority = CacheItemPriority.Default, int? timeoutInSeconds = null);
 
-`/// <summary>`    
-`/// Represent main functionality of any Caching Provider.`    
-`/// </summary>`    
-`public interface ICachingProvider : IDisposable`    
-`{`    
-    `/// <summary>`    
-    `/// Set specified value in cache.`    
-    `/// </summary>`    
-    `/// <typeparam name="T">Type of value that will be cached.</typeparam>`    
-    `/// <param name="key">key of cached item.</param>`    
-    `/// <param name="value">value that will be cached.</param>`    
-    `/// <param name="priority">the proiorty of cached value.</param>`    
-    `/// <param name="timeoutInSeconds">life length of cache item, null if it is forever.</param>`    
-    `void Set<T>(string key, T value, CacheItemPriority priority = CacheItemPriority.Default, int? timeoutInSeconds = null);`
+    /// <summary>
+    /// Remove specific cache item.
+    /// </summary>
+    /// <param name="key">key of cache item that will be removed.</param>
+    void Clear(string key);
 
-    `/// <summary>`    
-    `/// Remove specific cache item.`    
-    `/// </summary>`    
-    `/// <param name="key">key of cache item that will be removed.</param>`    
-    `void Clear(string key);`    
+    /// <summary>
+    /// Determmines if specific key already cached or not.
+    /// </summary>
+    /// <param name="key">key of cached item.</param>
+    /// <returns>True, if item already cached. False otherwise.</returns>
+    bool Exists(string key);
 
-    `/// <summary>`    
-    `/// Determmines if specific key already cached or not.`    
-    `/// </summary>`    
-    `/// <param name="key">key of cached item.</param>`    
-    `/// <returns>True, if item already cached. False otherwise.</returns>`    
-    `bool Exists(string key);`    
+    /// <summary>
+    /// Trying to get cached item from cache.
+    /// </summary>
+    /// <typeparam name="T">Type of item to get.</typeparam>
+    /// <param name="key">key of cached item.</param>
+    /// <param name="value">the value if it is already cached. Default value if it is not cached.</param>
+    /// <returns>True, if item exist in cache. False otherwise.</returns>
+    bool TryGet<T>(string key, out T value);
 
-    `/// <summary>`    
-    `/// Trying to get cached item from cache.`    
-    `/// </summary>`    
-    `/// <typeparam name="T">Type of item to get.</typeparam>`    
-    `/// <param name="key">key of cached item.</param>`    
-    `/// <param name="value">the value if it is already cached. Default value if it is not cached.</param>`    
-    `/// <returns>True, if item exist in cache. False otherwise.</returns>`    
-    `bool TryGet<T>(string key, out T value);`    
-
-    `int Increment(string key, int defaultValue, int incrementValue, CacheItemPriority priority = CacheItemPriority.Default);`    
-`}`    
-
+    int Increment(string key, int defaultValue, int incrementValue, CacheItemPriority priority = CacheItemPriority.Default);
+}
+----
 ### ICachingProvider implementations came as the following
 #### 1.	NoCacheProvider
 Which used in Debug mode, to not cache any result data came from any repository
