@@ -1,10 +1,10 @@
-Snackbars are the alert message that shown to the users in the response of any action she/he take against the application. Showing or hiding these messages may be done either from server or from client side. Four different type of snackbares are existed to represent all cases of alert (warning, success, info, and danger).
+Snackbars are the alert messages that shown to the users upon any action perform by a user against the application. Showing or hiding these messages can be done either from server or from client side. Four different types of snackbars are existed to represent all cases of alert (success, warning, info, and danger).
 
 # Show Snackbars from Server Side
-You can instruct the Development Framework to show Snackbar message within the `Controller` in two different way.
+You can instruct the Development Framework to show Snackbar message within the `Controller` in two different ways. 
 
 ## When return View
-You can call one of the following method to attach Snackbar message to the `ActionResult` that is returned to users. These methods are intended to be called after invoking `Redirect()`, `RedirectPermanent()`, `RedirectToAction()`, `RedirectToActionPermanent()`, `RedirectToRoute()`, `RedirectToRoutePermanent()`, and `View()` methods to create fluent code. You can find the whole definition of these extension methods in `ActionResultExtenstions` class
+You can call one of the following method to attach Snackbar message to the `ActionResult` that is returned to users. These methods are intended to be called after invoking `Redirect()`, `RedirectPermanent()`, `RedirectToAction()`, `RedirectToActionPermanent()`, `RedirectToRoute()`, `RedirectToRoutePermanent()`, or `View()` methods to create fluent code. You can find the whole definition of these extension methods in `ActionResultExtenstions` class
 
 ----
 WithInfoSnackbar(this ActionResult actionResult, string message, params object[] values)
@@ -28,7 +28,7 @@ You can call the following JS method from wherever `<script>` tag in the client 
 function snackbar(msg, snackbarType, timeout) {
     /// <summary>Show a Bootstrap Alert Message on the Snackbar area.</summary>
     /// <param name="msg" type="string">Text message to be shown on Snackbar area.</param>
-    /// <param name="snackbarType" type="snackbarType">Warning, Success, etc type of message.</param>
+    /// <param name="snackbarType" type="snackbarType">Type of message: Success, Warning, etc.</param>
     /// <param name="timeout" type="Number">show timeout of message in seconds, 0 mean forever.</param>
 }
 ----
